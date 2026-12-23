@@ -55,7 +55,9 @@ EFIVARS_DIR = "/sys/firmware/efi/efivars"
 
 # network backend types:
 NETWORK_BACKEND_VSWITCH = "openvswitch"
-NETWORK_BACKEND_DEFAULT = NETWORK_BACKEND_VSWITCH
+NETWORK_BACKEND_BRIDGE = "bridge"
+# Open vSwitch isn't built for riscv64
+NETWORK_BACKEND_DEFAULT = NETWORK_BACKEND_BRIDGE if IS_RISCV64 else NETWORK_BACKEND_VSWITCH
 
 # error strings:
 def error_string(error, logname, with_hd):
