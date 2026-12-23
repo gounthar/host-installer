@@ -26,7 +26,11 @@ def VTSupportEnabled():
     finally:
         f.close()
 
-    return "hvm-3.0-x86_32" in caps.strip().split(" ")
+    caps = caps.strip().split(" ")
+    if constants.IS_RISCV64:
+        # Xen needs the H extension to run at all
+        return "xen-3.0-riscv64" in caps or "hvm-3.0-riscv64" in caps
+    return "hvm-3.0-x86_32" in caps
 
 def VM_getHostTotalMemoryKB():
     # Use /proc/meminfo to get this.  It has a MemFree entry with the value we

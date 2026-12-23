@@ -190,7 +190,9 @@ INIT_SERVICE_FILES = [
 ]
 
 # package names
-KERNEL_PKG = 'kernel-xcpng'
+# riscv64 has no GRUB that can start Xen: xen-efi-loader does it, see backend.py
+IS_RISCV64 = os.uname().machine == 'riscv64'
+KERNEL_PKG = 'kernel-xcpng-riscv64' if IS_RISCV64 else 'kernel-xcpng'
 
 # optional features
 FEATURES_DIR = "/etc/xensource/features"

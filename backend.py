@@ -1004,6 +1004,10 @@ def mkinitrd(mounts, primary_disk, primary_partnum):
 def prepFallback(mounts, primary_disk, primary_partnum):
     kernel_version =  getKernelVersion(mounts['root'])
 
+    if constants.IS_RISCV64:
+        # xen-efi-loader has no menu, so nothing could start a fallback entry
+        return
+
     # Copy /boot/xen-xxxx.efi to /boot/xen-fallback.efi
     xen_efi = os.path.realpath(mounts['root'] + "/boot/xen.efi")
     src = os.path.join(mounts['root'], "boot", os.path.basename(xen_efi))
@@ -1162,12 +1166,53 @@ def buildBootLoaderMenu(mounts, xen_version, xen_kernel_version, boot_config, se
         logger.log("Operating update-grub action after writing xs_settings")
         util.runCmd2(['chroot', mounts['root'], '/usr/sbin/update-grub'])
 
+EFI_LOADER_DIR = 'EFI/xcpng'
+# The loader and the settings that depend on the board, from the installer image
+EFI_LOADER_SRC = '/usr/share/xen-efi-loader/xen-efi-loader.efi'
+EFI_LOADER_CFG = '/usr/share/xen-efi-loader/xen-efi.cfg.in'
+
+def installXenEfiLoader(mounts, disk_label_suffix, host_config):
+    """ riscv64: xen-efi-loader reads Xen, the kernel and the initrd from the
+    volume it was started from, so they are copied to the ESP. """
+    kernel_version = getKernelVersion(mounts['root'])
+    if not kernel_version:
+        raise RuntimeError("Unable to determine kernel version.")
+
+    destdir = os.path.join(mounts['esp'], EFI_LOADER_DIR)
+    util.assertDir(destdir)
+    boot = os.path.join(mounts['root'], 'boot')
+    for src, dst in ((os.path.realpath(os.path.join(boot, 'xen')), 'xen'),
+                     (os.path.join(boot, 'vmlinuz-%s' % kernel_version), 'vmlinuz'),
+                     (os.path.join(boot, 'initrd-%s.img' % kernel_version), 'initrd')):
+        shutil.copyfile(src, os.path.join(destdir, dst))
+
+    # Named for the firmware's fallback path too, for boards that lose their boot entries
+    for name in (os.path.join(EFI_LOADER_DIR, 'xen-efi-loader.efi'), 'EFI/BOOT/BOOTRISCV64.EFI'):
+        dst = os.path.join(mounts['esp'], name)
+        util.assertDir(os.path.dirname(dst))
+        shutil.copyfile(EFI_LOADER_SRC, dst)
+
+    values = {
+        '@DIR@': '/' + EFI_LOADER_DIR,
+        '@ROOT@': 'root=LABEL=%s' % (constants.rootfs_label % disk_label_suffix),
+        '@DOM0_MEM_KB@': '%x' % (host_config['dom0-mem'] * 1024),
+        '@DOM0_VCPUS@': str(host_config['dom0-vcpus']),
+    }
+    with open(EFI_LOADER_CFG) as f:
+        cfg = f.read()
+    for key, value in values.items():
+        cfg = cfg.replace(key, value)
+    with open(os.path.join(destdir, 'xen-efi.cfg'), 'w') as f:
+        f.write(cfg)
+
 def installBootLoader(mounts, disk, primary_partnum,
                       disk_label_suffix, location, serial=None,
                       boot_serial=None, host_config=None):
     assert(location in [constants.BOOT_LOCATION_MBR, constants.BOOT_LOCATION_PARTITION])
 
-    if host_config:
+    if host_config and constants.IS_RISCV64:
+        installXenEfiLoader(mounts, disk_label_suffix, host_config)
+    elif host_config:
         s = serial and {'port': serial.id, 'baud': int(serial.baud)} or None
 
         fn = os.path.join(mounts['boot'], "efi/EFI/xenserver/grub.cfg")
@@ -1215,7 +1260,9 @@ def clearEfiBootEntries(mounts, install_type, branding):
                                  "Failed to remove efi boot entry %r" % (line,))
 
 def addEfiBootEntry(mounts, disk, boot_partnum, install_type, branding):
-    if os.path.exists(os.path.join(mounts['esp'], 'EFI/xenserver/shimx64.efi')):
+    if constants.IS_RISCV64:
+        efi = EFI_LOADER_DIR + "/xen-efi-loader.efi"
+    elif os.path.exists(os.path.join(mounts['esp'], 'EFI/xenserver/shimx64.efi')):
         efi = "EFI/xenserver/shimx64.efi"
     elif os.path.exists(os.path.join(mounts['esp'], 'EFI/xenserver/grubx64.efi')):
         efi = "EFI/xenserver/grubx64.efi"
