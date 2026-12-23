@@ -344,7 +344,7 @@ def performInstallation(answers, ui_package, interactive):
         prettyLogAnswers(answers)
     else:
         defaults.update({ 'master': None,
-                          'sr-type': constants.SR_TYPE_LVM,
+                          'sr-type': constants.SR_TYPE_DEFAULT,
                           'bootloader-location': constants.BOOT_LOCATION_MBR,
                           'sr-at-end': True,
                           'sr-on-primary': True})

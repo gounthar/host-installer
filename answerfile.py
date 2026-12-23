@@ -353,7 +353,8 @@ class Answerfile:
                 raise AnswerfileException("Guest disk %s is missing" % (disk,))
 
         sr_type_mapping = []
-        for sr_type in SR_TYPE_LVM, SR_TYPE_EXT, SR_TYPE_LARGE_BLOCK:
+        sr_types = (SR_TYPE_RAWFILE,) if IS_RISCV64 else (SR_TYPE_LVM, SR_TYPE_EXT, SR_TYPE_LARGE_BLOCK)
+        for sr_type in sr_types:
             if sr_type:
                 sr_type_mapping.append((sr_type, sr_type))
 
@@ -366,7 +367,7 @@ class Answerfile:
         if SR_TYPE_LARGE_BLOCK and len(large_block_disks) > 0:
             default_sr_type = SR_TYPE_LARGE_BLOCK
         else:
-            default_sr_type = SR_TYPE_LVM
+            default_sr_type = SR_TYPE_DEFAULT
 
         sr_type = getMapAttribute(self.top_node,
                                   ['sr-type', 'srtype'],

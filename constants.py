@@ -28,6 +28,7 @@ INSTALL_TYPE_RESTORE = "restore"
 # sr types:
 SR_TYPE_LVM = "lvm"
 SR_TYPE_EXT = "ext"
+SR_TYPE_RAWFILE = "rawfile"
 # See also SR_TYPE_LARGE_BLOCK at the bottom of this file
 
 # partition schemes:
@@ -195,6 +196,9 @@ INIT_SERVICE_FILES = [
     'var/lib/misc/ran-network-init',
     'var/lib/misc/ran-storage-init',
 ]
+
+# lvm and ext need tapdisk, which isn't built for riscv64
+SR_TYPE_DEFAULT = SR_TYPE_RAWFILE if IS_RISCV64 else SR_TYPE_LVM
 
 # package names
 KERNEL_PKG = 'kernel-xcpng-riscv64' if IS_RISCV64 else 'kernel-xcpng'
