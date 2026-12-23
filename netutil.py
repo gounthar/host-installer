@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 
 import os
+import constants
 import diskutil
 import util
 import re
@@ -11,6 +12,22 @@ from xcp import logger
 from xcp.net.biosdevname import all_devices_all_names
 from socket import inet_ntoa
 from struct import pack
+
+def sysfsDevices(nics):
+    """ Same fields as all_devices_all_names(), for riscv64: biosdevname reads
+    SMBIOS tables and only exists for x86. """
+    devices = {}
+    for nic in nics:
+        path = '/sys/class/net/%s' % nic
+        with open(os.path.join(path, 'address')) as f:
+            mac = f.read().strip()
+        devices[nic] = {
+            'Kernel name': nic,
+            'Assigned MAC': mac,
+            'Bus Info': os.path.basename(os.path.realpath(os.path.join(path, 'device'))),
+            'Driver': os.path.basename(os.path.realpath(os.path.join(path, 'device/driver'))),
+        }
+    return devices
 
 class NIC:
     def __init__(self, nic_dict):
@@ -40,7 +57,7 @@ def scanConfiguration():
         if nif not in diskutil.ibft_reserved_nics:
             nics.append(nif)
 
-    for nic in all_devices_all_names().values():
+    for nic in (sysfsDevices(nics) if constants.IS_RISCV64 else all_devices_all_names()).values():
         name = nic.get("Kernel name", "")
         if name in nics:
             conf[name] = NIC(nic)

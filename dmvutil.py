@@ -329,6 +329,10 @@ def getDMVList():
     return out
 
 def getHardwareList():
+    # lspci fails on a host without any PCI bus
+    if not os.path.isdir('/proc/bus/pci'):
+        logger.log("No PCI bus on this host")
+        return parsePCIData("")
     rc, out = util.runCmd2(['lspci', '-mm', '-D'], with_stdout=True)
     if rc != 0:
         return None
@@ -339,7 +343,7 @@ def getDMVData():
     if not dmvlist:
         raise RuntimeError("Failed to execute 'driver-tool -l'")
     devlist = getHardwareList()
-    if not devlist:
+    if devlist is None:
         raise RuntimeError("Failed to execute 'lspci'")
     logger.log(devlist)
     return DriverMultiVersionData(dmvlist, devlist)

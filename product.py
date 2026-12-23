@@ -18,7 +18,7 @@ import xcp.bootloader as bootloader
 from xcp.version import *
 from xcp import logger
 import xml.dom.minidom
-import simplejson as json
+import json
 import glob
 
 class SettingsNotAvailable(Exception):

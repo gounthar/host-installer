@@ -313,6 +313,8 @@ def getDiskSerialNumber(dev):
         serials = set(map(getDiskSerialNumber, getDeviceSlaves(dev)))
         return '/'.join(serials)
 
+    if not os.path.exists('/bin/sdparm'):
+        return ""
     rc, out = util.runCmd2(['/bin/sdparm', '-q', '-i', '-p', 'sn', dev], with_stdout=True)
     if rc == 0:
         lines = out.split('\n')

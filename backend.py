@@ -1274,6 +1274,11 @@ def addEfiBootEntry(mounts, disk, boot_partnum, install_type, branding):
     check_efibootmgr_err(rc, err, install_type, "Failed to add new efi boot entry")
 
 def writeBootEntries(write_boot_entry, mounts, disks, boot_partnum, install_type, branding):
+    if write_boot_entry and constants.IS_RISCV64 and not os.path.isdir(constants.EFIVARS_DIR):
+        # The firmware starts the disk through EFI/BOOT/BOOTRISCV64.EFI
+        logger.log("No access to the EFI variables: not writing a boot entry")
+        return
+
     if write_boot_entry:
         clearEfiBootEntries(mounts, install_type, branding)
 
@@ -1325,9 +1330,10 @@ def mountVolumes(primary_disk, physical_disks, boot_partnum, primary_partnum, lo
     util.mount(bootp, mounts['esp'])
     new_cleanup.append(("umount-/tmp/root/boot/efi", util.umount, (mounts['esp'], )))
 
-    mountdir = os.path.join(mounts['root'], "sys/firmware/efi/efivars")
-    util.bindMount("/sys/firmware/efi/efivars", mountdir)
-    new_cleanup.append(("umount-/tmp/root/sys/firmware/efi/efivars", util.umount, (mountdir, )))
+    if os.path.isdir(constants.EFIVARS_DIR):
+        mountdir = os.path.join(mounts['root'], "sys/firmware/efi/efivars")
+        util.bindMount(constants.EFIVARS_DIR, mountdir)
+        new_cleanup.append(("umount-/tmp/root/sys/firmware/efi/efivars", util.umount, (mountdir, )))
     if logs_partition:
         mounts['logs'] = os.path.join(mounts['root'], 'var/log')
         util.assertDir(mounts['logs'])
@@ -1346,7 +1352,8 @@ def umountVolumes(disk, mounts, cleanup, force=False):
     util.umount(constants.EXTRA_SCRIPTS_DIR)
     if 'esp' in mounts:
         util.umount(mounts['esp'])
-        util.umount(os.path.join(mounts['root'], "sys/firmware/efi/efivars"))
+        if os.path.isdir(constants.EFIVARS_DIR):
+            util.umount(os.path.join(mounts['root'], "sys/firmware/efi/efivars"))
     if 'logs' in mounts:
         util.umount(mounts['logs'])
 

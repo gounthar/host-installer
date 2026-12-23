@@ -6,7 +6,7 @@ import sys
 import traceback
 import time
 import os.path
-import simplejson as json
+import json
 
 # user-interface stuff:
 import tui.installer

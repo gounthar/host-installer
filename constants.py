@@ -46,7 +46,12 @@ LBA_PARTITION_MIN = 63
 PRESERVE_IF_UTILITY = "if-utility"
 UTILITY_PARTLABEL = "DELLUTILITY"
 
-UEFI_INSTALLER = os.path.exists("/sys/firmware/efi")
+# riscv64 has no GRUB that can start Xen: xen-efi-loader does it, see backend.py
+IS_RISCV64 = os.uname().machine == 'riscv64'
+# On riscv64, Xen doesn't give dom0 the EFI runtime services, so /sys/firmware/efi
+# doesn't exist, and UEFI is the only way the installer can be started.
+UEFI_INSTALLER = IS_RISCV64 or os.path.exists("/sys/firmware/efi")
+EFIVARS_DIR = "/sys/firmware/efi/efivars"
 
 # network backend types:
 NETWORK_BACKEND_VSWITCH = "openvswitch"
@@ -190,8 +195,6 @@ INIT_SERVICE_FILES = [
 ]
 
 # package names
-# riscv64 has no GRUB that can start Xen: xen-efi-loader does it, see backend.py
-IS_RISCV64 = os.uname().machine == 'riscv64'
 KERNEL_PKG = 'kernel-xcpng-riscv64' if IS_RISCV64 else 'kernel-xcpng'
 
 # optional features
