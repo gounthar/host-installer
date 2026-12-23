@@ -477,6 +477,12 @@ def rewriteNTPConf(root, ntp_servers):
             ntpsconf.write("server %s iburst\n" % server)
     ntpsconf.close()
 
+def saveTimeToHardwareClock():
+    # Some hosts have no hardware clock that Linux can set. The system clock
+    # is right at this point, so the installation can go on without it.
+    if util.runCmd2(['hwclock', '--utc', '--systohc']) != 0:
+        logger.warning("Could not save the time to the hardware clock")
+
 def setTimeNTP(ntp_servers, ntp_config_method):
     if ntp_config_method in ("dhcp", "manual"):
         rewriteNTPConf('', ntp_servers)
@@ -484,7 +490,7 @@ def setTimeNTP(ntp_servers, ntp_config_method):
     # This might fail or stall if the network is not set up correctly so set a
     # time limit and don't expect it to succeed.
     if util.runCmd2(['timeout', '15', 'chronyd', '-q']) == 0:
-        assert util.runCmd2(['hwclock', '--utc', '--systohc']) == 0
+        saveTimeToHardwareClock()
 
 def setTimeManually(localtime, set_time_dialog_dismissed, timezone):
     newtime = localtime + (datetime.datetime.now() - set_time_dialog_dismissed)
@@ -493,7 +499,7 @@ def setTimeManually(localtime, set_time_dialog_dismissed, timezone):
                newtime.hour, newtime.minute)
 
     util.setLocalTime(timestr, timezone=timezone)
-    assert util.runCmd2(['hwclock', '--utc', '--systohc']) == 0
+    saveTimeToHardwareClock()
 
 def setDHCPNTP(mounts, ntp_config_method):
     script = os.path.join(mounts['root'], "etc/dhcp/dhclient.d/chrony.sh")
