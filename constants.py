@@ -201,7 +201,13 @@ INIT_SERVICE_FILES = [
 SR_TYPE_DEFAULT = SR_TYPE_RAWFILE if IS_RISCV64 else SR_TYPE_LVM
 
 # package names
-KERNEL_PKG = 'kernel-xcpng-riscv64' if IS_RISCV64 else 'kernel-xcpng'
+KERNEL_PKG = 'kernel-xcpng'
+if IS_RISCV64:
+    KERNEL_PKG = 'kernel-xcpng-riscv64'
+    # The installer image of a board that needs another kernel names it here
+    if os.path.exists("/usr/share/xen-efi-loader/kernel-package"):
+        with open("/usr/share/xen-efi-loader/kernel-package") as f:
+            KERNEL_PKG = f.read().strip()
 
 # optional features
 FEATURES_DIR = "/etc/xensource/features"

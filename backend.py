@@ -921,16 +921,14 @@ def getXenVersion(rootfs_mount):
 
 def getKernelVersion(rootfs_mount):
     """ Returns the kernel release (uname -r) of the installed kernel """
-    kernel_version = ['rpm', '--root', rootfs_mount, '-q', '--provides', constants.KERNEL_PKG]
-    rc, out = util.runCmd2(kernel_version, with_stdout=True)
-    if rc != 0:
-        return None
-
-    try:
-        uname_provides = [x for x in out.split('\n') if x.startswith('kernel-uname-r')]
-        return uname_provides[0].split('=')[1].strip()
-    except:
-        pass
+    # Some kernels are split, and only the -core package has the release
+    for package in (constants.KERNEL_PKG, constants.KERNEL_PKG + '-core'):
+        rc, out = util.runCmd2(['rpm', '--root', rootfs_mount, '-q', '--provides', package], with_stdout=True)
+        if rc != 0:
+            continue
+        for line in out.split('\n'):
+            if line.startswith('kernel-uname-r') and '=' in line:
+                return line.split('=')[1].strip()
     return None
 
 def kernelShortVersion(version):
@@ -1170,6 +1168,8 @@ EFI_LOADER_DIR = 'EFI/xcpng'
 # The loader and the settings that depend on the board, from the installer image
 EFI_LOADER_SRC = '/usr/share/xen-efi-loader/xen-efi-loader.efi'
 EFI_LOADER_CFG = '/usr/share/xen-efi-loader/xen-efi.cfg.in'
+# Only in the image of a board whose firmware has no device tree that Xen can use
+EFI_LOADER_DTB = '/usr/share/xen-efi-loader/board.dtb'
 
 def installXenEfiLoader(mounts, disk_label_suffix, host_config):
     """ riscv64: xen-efi-loader reads Xen, the kernel and the initrd from the
@@ -1191,6 +1191,8 @@ def installXenEfiLoader(mounts, disk_label_suffix, host_config):
         dst = os.path.join(mounts['esp'], name)
         util.assertDir(os.path.dirname(dst))
         shutil.copyfile(EFI_LOADER_SRC, dst)
+    if os.path.exists(EFI_LOADER_DTB):
+        shutil.copyfile(EFI_LOADER_DTB, os.path.join(destdir, 'board.dtb'))
 
     values = {
         '@DIR@': '/' + EFI_LOADER_DIR,
