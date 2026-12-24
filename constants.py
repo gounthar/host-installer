@@ -140,6 +140,8 @@ OLD_BLOB_DIRECTORY = "var/xapi/blobs"
 BLOB_DIRECTORY = "var/lib/xcp/blobs"
 COROSYNC_CONF = "etc/corosync/corosync.conf"
 
+# An installer image can have a repository in its own file system. "Local media" uses it
+INSTALLER_REPO_DIR = "/repo"
 MAIN_REPOSITORY_NAME = 'xcp:main'
 MAIN_XS_REPOSITORY_NAME = 'xs:main'
 INTERNAL_REPOS = [MAIN_XS_REPOSITORY_NAME, "xs:xenserver-transfer-vm", "xs:linux", "xcp:extras"]

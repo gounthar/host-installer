@@ -746,6 +746,12 @@ def repositoriesFromDefinition(media, address, drivers=False):
 def findRepositoriesOnMedia(drivers=False):
     """ Returns a list of repositories available on local media. """
 
+    # An installer image with its own packages doesn't need the disks
+    if not drivers and os.path.isdir(INSTALLER_REPO_DIR):
+        repo = FilesystemAccessor(INSTALLER_REPO_DIR).findRepository()
+        if repo:
+            return [repo]
+
     static_device_patterns = [ 'sd*', 'scd*', 'sr*', 'xvd*', 'nvme*n*', 'vd*' ]
     static_devices = []
     for pattern in static_device_patterns:
