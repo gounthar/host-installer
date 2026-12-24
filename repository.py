@@ -895,6 +895,10 @@ baseurl=%s
             if repo._targets:
                 targets += repo._targets
         targets = list(set(targets))
+        if IS_RISCV64:
+            # A repository can have kernels for several boards, and any of them
+            # is enough for xcp-ng-deps
+            targets.append(KERNEL_PKG)
 
         installFromYum(targets, mounts, progress_callback, cachedir)
         repos[0].enableInitrdCreation()
