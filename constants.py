@@ -211,6 +211,12 @@ if IS_RISCV64:
         with open("/usr/share/xen-efi-loader/kernel-package") as f:
             KERNEL_PKG = f.read().strip()
 
+# A package with the settings of one board, named by its installer image
+BOARD_PKG = None
+if IS_RISCV64 and os.path.exists("/usr/share/xen-efi-loader/board-package"):
+    with open("/usr/share/xen-efi-loader/board-package") as f:
+        BOARD_PKG = f.read().strip() or None
+
 # optional features
 FEATURES_DIR = "/etc/xensource/features"
 HAS_SUPPLEMENTAL_PACKS = os.path.exists(os.path.join(FEATURES_DIR, "supplemental-packs"))

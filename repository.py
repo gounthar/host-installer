@@ -905,6 +905,8 @@ baseurl=%s
             # A repository can have kernels for several boards, and any of them
             # is enough for xcp-ng-deps
             targets.append(KERNEL_PKG)
+            if BOARD_PKG:
+                targets.append(BOARD_PKG)
 
         installFromYum(targets, mounts, progress_callback, cachedir)
         repos[0].enableInitrdCreation()
