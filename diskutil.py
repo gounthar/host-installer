@@ -322,6 +322,11 @@ def getDiskSerialNumber(dev):
             return lines[1].strip()
     return ""
 
+def isUSB(disk):
+    """Is DISK (e.g. /dev/sda) on a USB bus? The kernel's path of the device tells."""
+    name = disk[5:] if disk.startswith("/dev/") else disk
+    return "/usb" in os.path.realpath("/sys/block/" + name.replace("/", "!"))
+
 def isRemovable(path):
 
     if path.startswith('/dev/mapper') or path.startswith('/dev/dm-') or path.startswith('dm-'):

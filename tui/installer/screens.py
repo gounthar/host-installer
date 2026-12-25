@@ -737,8 +737,9 @@ def disk_more_info(context):
     tui.screen.popHelpLine()
     return True
 
-def sorted_disk_list(): # Smallest to largest, then alphabetical
-    return sorted(diskutil.getQualifiedDiskList(), key=lambda disk: (len(disk), disk))
+def sorted_disk_list(): # USB disks last, then shortest name first, then alphabetical
+    return sorted(diskutil.getQualifiedDiskList(),
+                  key=lambda disk: (diskutil.isUSB(disk), len(disk), disk))
 
 def confirm_disk_erase(disk):
     sr_overwrite_msg = """The selected disk, {}, contains a storage repository. The storage repository may currently be used by other hosts.
