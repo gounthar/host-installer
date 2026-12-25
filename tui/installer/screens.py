@@ -772,9 +772,12 @@ def select_primary_disk(answers):
 
     # we should have at least one disk
     if len(entries) == 0:
+        text = "No disk with sufficient space to install %s on was found." % MY_PRODUCT_BRAND
+        if constants.DISK_NOTE:
+            text += "\n\n" + constants.DISK_NOTE
         ButtonChoiceWindow(tui.screen,
                            "No Primary Disk",
-                           "No disk with sufficient space to install %s on was found." % MY_PRODUCT_BRAND,
+                           text,
                            ['Cancel'])
         return EXIT
 
@@ -783,15 +786,19 @@ def select_primary_disk(answers):
     if 'primary-disk' in answers:
         default = selectDefault(answers['primary-disk'], entries)
 
+    text = """Please select the disk you would like to install %s on (disks with insufficient space are not shown).
+
+You may need to change your system settings to boot from this disk.""" % (MY_PRODUCT_BRAND)
+    if constants.DISK_NOTE:
+        text += "\n\n" + constants.DISK_NOTE
+
     tui.update_help_line([None, "<F5> more info"])
 
     scroll, height = snackutil.scrollHeight(4, len(entries))
     (button, entry) = snackutil.ListboxChoiceWindowEx(
         tui.screen,
         "Select Primary Disk",
-        """Please select the disk you would like to install %s on (disks with insufficient space are not shown).
-
-You may need to change your system settings to boot from this disk.""" % (MY_PRODUCT_BRAND),
+        text,
         entries,
         ['Ok', 'Back'], 55, scroll, height, default, help='pridisk:info',
         hotkeys={'F5': disk_more_info})

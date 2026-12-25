@@ -217,6 +217,12 @@ if IS_RISCV64 and os.path.exists("/usr/share/xen-efi-loader/board-package"):
     with open("/usr/share/xen-efi-loader/board-package") as f:
         BOARD_PKG = f.read().strip() or None
 
+# Storage of the board that the installer can't offer: the installer image can have a sentence about it
+DISK_NOTE = ""
+if os.path.exists("/usr/share/xen-efi-loader/disk-note"):
+    with open("/usr/share/xen-efi-loader/disk-note") as f:
+        DISK_NOTE = f.read().strip()
+
 # optional features
 FEATURES_DIR = "/etc/xensource/features"
 HAS_SUPPLEMENTAL_PACKS = os.path.exists(os.path.join(FEATURES_DIR, "supplemental-packs"))
