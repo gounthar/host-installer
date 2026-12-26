@@ -1399,11 +1399,11 @@ def set_time(answers):
 
         # first, check they entered something valid:
         try:
-            datetime.datetime(int(year.value()),
-                              int(month.value()),
-                              int(day.value()),
-                              int(hour.value()),
-                              int(minute.value()))
+            entered = datetime.datetime(int(year.value()),
+                                        int(month.value()),
+                                        int(day.value()),
+                                        int(hour.value()),
+                                        int(minute.value()))
         except ValueError:
             # the date was invalid - tell them why:
             done = False
@@ -1411,7 +1411,15 @@ def set_time(answers):
                                "The date/time you entered was not valid.  Please try again.",
                                ['Ok'])
         else:
-            done = True
+            # in the chosen time zone, which getLocalTime() has set, and without the seconds, which the user can't enter
+            oldest = datetime.datetime.fromtimestamp(constants.OLDEST_DATE).replace(second=0)
+            done = entered >= oldest
+            if not done:
+                ButtonChoiceWindow(tui.screen, "Date error",
+                                   "This installer was made on %s. With an earlier date, it can't check its packages "
+                                   "and the installation fails.  Please enter the current date and time."
+                                   % oldest.strftime("%Y-%m-%d at %H:%M"),
+                                   ['Ok'])
 
     # we're done:
     assert button in ['ok', None]
