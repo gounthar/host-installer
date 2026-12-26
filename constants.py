@@ -224,11 +224,14 @@ if os.path.exists("/usr/share/xen-efi-loader/disk-note"):
         DISK_NOTE = f.read().strip()
 
 # rpm rejects a package that was signed after the current date. The installer image can have the time when it was built,
-# in seconds since 1970: every package on it is older
-OLDEST_DATE = 0
+# in seconds since 1970: every package on it is older. None: any date is accepted
+OLDEST_DATE = None
 if os.path.exists("/usr/share/xen-efi-loader/oldest-date"):
     with open("/usr/share/xen-efi-loader/oldest-date") as f:
-        OLDEST_DATE = int(f.read())
+        try:
+            OLDEST_DATE = int(f.read())
+        except ValueError:
+            pass
 
 # optional features
 FEATURES_DIR = "/etc/xensource/features"

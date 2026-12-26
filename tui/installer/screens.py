@@ -1411,9 +1411,11 @@ def set_time(answers):
                                "The date/time you entered was not valid.  Please try again.",
                                ['Ok'])
         else:
-            # in the chosen time zone, which getLocalTime() has set, and without the seconds, which the user can't enter
-            oldest = datetime.datetime.fromtimestamp(constants.OLDEST_DATE).replace(second=0)
-            done = entered >= oldest
+            done = True
+            if constants.OLDEST_DATE is not None:
+                # in the chosen time zone, which getLocalTime() has set, and without the seconds, which can't be entered
+                oldest = datetime.datetime.fromtimestamp(constants.OLDEST_DATE).replace(second=0)
+                done = entered >= oldest
             if not done:
                 ButtonChoiceWindow(tui.screen, "Date error",
                                    "This installer was made on %s. With an earlier date, it can't check its packages "
